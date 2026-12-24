@@ -1,85 +1,62 @@
-import numpy
+ROWS = 6
+COLS = 7
+EMPTY = '--'
+# right, down, down-right, up-right
+DIRECTIONS = ((0, 1), (1, 0), (1, 1), (-1, 1))
 
 
 class GameState():
-    boards = list()
 
     def __init__(self):
-        self.board = [
-            ['--', '--', '--', '--', '--', '--'],
-            ['--', '--', '--', '--', '--', '--'],
-            ['--', '--', '--', '--', '--', '--'],
-
-            ['--', '--', '--', '--', '--', '--'],
-            ['--', '--', '--', '--', '--', '--'],
-            ['--', '--', '--', '--', '--', '--']]
-        self.redMove = False
+        self.board = [[EMPTY] * COLS for _ in range(ROWS)]
         self.connectmate = False
         self.stalemate = False
         self.moveLog = []
 
     def makeMove(self, move, player):
-        self.board[move[0]][move[1]] = 'G' if player else 'R'
-        self.isConnected()
-        self.moveLog.append((move[0], move[1]))
+        """Play (row, col). Player 1 is 'G' (yellow pieces), player 0 is 'R'."""
+        row, col = move
+        self.board[row][col] = 'G' if player else 'R'
+        self.moveLog.append((row, col))
+        self.connectmate = self.isConnected(row, col)
+        self.stalemate = (not self.connectmate
+                          and len(self.moveLog) == ROWS * COLS)
 
     def getValidMoves(self):
-
+        """The landing square of every column that still has room."""
         validMoves = []
-        for c in range(6):
-            for r in range(6):
-                if (self.board[r][c] == '--'):
-                    if (r == 5):
-                        validMoves.append((r, c))
-                    elif (self.board[r+1][c] != '--'):
-                        validMoves.append((r, c))
-
+        for c in range(COLS):
+            for r in range(ROWS - 1, -1, -1):
+                if self.board[r][c] == EMPTY:
+                    validMoves.append((r, c))
+                    break
         return validMoves
 
-    def isConnected(self):
+    def isConnected(self, row, col):
+        """True if the piece at (row, col) is part of four in a row.
 
-        full = 0
-        for c in range(6):
-            for r in range(6):
-                if self.board[r][c] != '--':
-                    full += 1
-                rowCounter = 0
-                colCounter = 0
-                for i in range(4):
-
-                    if colCounter == 3 or rowCounter == 3:
-                        self.connectmate = True
-                        break
-                    if (r+i+1 < 6 and self.board[r+i+1][c] == self.board[r][c] and self.board[r][c] != '--'):
-                        rowCounter += 1
-                        continue
-                    if (c+i+1 < 6 and self.board[r][c+i+1] == self.board[r][c] and self.board[r][c] != '--'):
-                        colCounter += 1
-                        continue
-                    break
-
-                if full == 36:
-                    self.stalemate = True
-        for c in range(6):
-            for r in range(6):
-                rowCounter = 0
-                colCounter = 0
-                for i in range(4):
-
-                    if colCounter == 3 or rowCounter == 3:
-                        self.connectmate = True
-                        break
-                    if (r+i+1 < 6 and c+i+1 < 6 and self.board[r+i+1][c+i+1] == self.board[r][c] and self.board[r][c] != '--'):
-                        rowCounter += 1
-                        continue
-                    if (c+i+1 < 6 and r-(i+1) >= 0 and self.board[r-i-1][c+i+1] == self.board[r][c] and self.board[r][c] != '--'):
-                        colCounter += 1
-                        continue
-                    break
+        Only the last piece played can complete a line, so checking the lines
+        through it is enough.
+        """
+        color = self.board[row][col]
+        if color == EMPTY:
+            return False
+        for dr, dc in DIRECTIONS:
+            count = 1
+            for sign in (1, -1):
+                r, c = row + sign * dr, col + sign * dc
+                while (0 <= r < ROWS and 0 <= c < COLS
+                       and self.board[r][c] == color):
+                    count += 1
+                    r += sign * dr
+                    c += sign * dc
+            if count >= 4:
+                return True
+        return False
 
     def undoMove(self):
         if len(self.moveLog) == 0:
             return
-        move = self.moveLog.pop()
-        self.board[move[0]][move[1]] = '--'
+        row, col = self.moveLog.pop()
+        self.board[row][col] = EMPTY
         self.connectmate = self.stalemate = False
