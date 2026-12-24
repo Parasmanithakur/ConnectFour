@@ -9,7 +9,9 @@ For AI - the minimax algorithm with alpha-beta pruning is used
 
 ## Play in the browser
 
-The web version is in `docs/`. Open `docs/index.html` in a browser; it needs no install or build step.
+**[Play now](https://parasmanithakur.github.io/ConnectFour/)**
+
+The web version is in `docs/`. To run it on your own computer, open `docs/index.html` in a browser; it needs no install or build step.
 
 Click a column or press `1` to `7` to drop a piece, and press `Z` to undo.
 
