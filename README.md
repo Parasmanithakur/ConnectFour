@@ -7,7 +7,13 @@ For AI - the minimax algorithm with alpha-beta pruning is used
 
 ![](https://github.com/Parasmanithakur/ConnectFour/blob/main/connect4.gif)
 
-## Play
+## Play in the browser
+
+The web version is in `docs/`. Open `docs/index.html` in a browser; it needs no install or build step.
+
+Click a column or press `1` to `7` to drop a piece, and press `Z` to undo.
+
+## Play in Python
 
 ```
 pip install pygame
@@ -22,4 +28,5 @@ To make the AI stronger or faster, change `DEPTH` in `smartMoveFinder.py`.
 
 ```
 python -m unittest
+node --test tests/engine.test.js
 ```

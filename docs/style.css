@@ -1,0 +1,170 @@
+:root {
+  color-scheme: light dark;
+  --room: light-dark(#8fdacb, #0f3b3a);
+  --table: light-dark(#d98f5c, #5b3422);
+  --ink: light-dark(#10302f, #e9fbf6);
+  --control: light-dark(#ffffff, #174f4d);
+  --board: #3b4acc;
+  --board-edge: #2a369e;
+  --yellow: #ffd21f;
+  --yellow-edge: #e0a800;
+  --red: #ee3a36;
+  --red-edge: #b81f22;
+}
+
+* { box-sizing: border-box; }
+
+html, body { height: 100%; }
+
+body {
+  margin: 0;
+  color: var(--ink);
+  background: var(--room);
+  font: 16px/1.4 "Trebuchet MS", "Segoe UI", system-ui, sans-serif;
+}
+
+main {
+  /* Fit the board to the space left by the heading and controls. */
+  --cell: max(38px, min((100vw - 48px) / 7, (100dvh - 250px) / 7, 88px));
+  min-height: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+header { padding: 20px 16px 0; text-align: center; }
+h1 { margin: 0; font-size: clamp(30px, 6vw, 44px); line-height: 1.05; }
+#status { margin: 6px 0 0; font-size: 19px; min-height: 1.4em; }
+
+#board {
+  display: flex;
+  position: relative;
+  z-index: 1;
+  padding: 0 8px;
+  margin-top: 4px;
+}
+
+/* One button per column: a slot above the board, then six holes. */
+.column {
+  position: relative;
+  width: var(--cell);
+  height: calc(var(--cell) * 7 + 10px);
+  padding: 0;
+  border: 0;
+  background: none;
+  cursor: pointer;
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+}
+.column[aria-disabled="true"] { cursor: default; }
+.column:focus-visible { outline: 3px solid var(--ink); outline-offset: -2px; border-radius: 10px; z-index: 2; }
+
+.holes { position: absolute; inset: var(--cell) 0 10px; display: block; }
+
+/* The blue front, with holes cut through it so pieces fall behind it. */
+.front {
+  position: absolute;
+  inset: 0;
+  background: var(--board);
+  -webkit-mask: radial-gradient(circle closest-side, transparent 80%, #000 82%) 0 0 / 100% calc(100% / 6);
+  mask: radial-gradient(circle closest-side, transparent 80%, #000 82%) 0 0 / 100% calc(100% / 6);
+}
+
+#board::before, #board::after {
+  content: "";
+  position: absolute;
+  background: var(--board);
+}
+#board::before {
+  inset: calc(var(--cell) - 8px) 0 10px;
+  z-index: -2;
+  background: none;
+  border: solid var(--board);
+  border-width: 8px 8px 0;
+  border-radius: 14px 14px 0 0;
+}
+#board::after {
+  inset: auto -8px 0;
+  height: 10px;
+  background: var(--board-edge);
+  border-radius: 5px;
+  pointer-events: none;
+}
+
+.piece {
+  position: absolute;
+  left: 5%;
+  width: 90%;
+  aspect-ratio: 1;
+  top: calc(var(--row) * var(--cell) + var(--cell) * .05);
+  border-radius: 50%;
+  background: var(--fill);
+  box-shadow: inset 0 0 0 calc(var(--cell) * .13) var(--edge);
+}
+.yellow { --fill: var(--yellow); --edge: var(--yellow-edge); }
+.red { --fill: var(--red); --edge: var(--red-edge); }
+
+.piece.dropped { animation: drop calc(150ms + var(--row) * 50ms) cubic-bezier(.5, 0, .9, .6); }
+@keyframes drop {
+  from { transform: translateY(calc((var(--row) + 1) * var(--cell) * -1)); }
+}
+
+.piece.won::after {
+  content: "";
+  position: absolute;
+  inset: 32%;
+  border-radius: 50%;
+  background: #fff;
+}
+
+.column::before {
+  content: "";
+  position: absolute;
+  top: calc(var(--cell) * .05 - 8px);
+  left: 5%;
+  width: 90%;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: var(--yellow);
+  box-shadow: inset 0 0 0 calc(var(--cell) * .13) var(--yellow-edge);
+  opacity: 0;
+}
+.column:focus-visible:not([aria-disabled="true"])::before { opacity: 1; }
+@media (hover: hover) {
+  .column:hover:not([aria-disabled="true"])::before { opacity: 1; }
+}
+
+.controls {
+  flex: 1;
+  width: 100%;
+  margin-top: -8px;
+  padding: 32px 16px 24px;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  justify-content: center;
+  align-content: flex-start;
+  align-items: end;
+  background: var(--table);
+}
+.controls label { font-size: 14px; color: light-dark(#2b1306, #ffeadd); }
+.controls select, .controls button {
+  display: block;
+  min-height: 44px;
+  min-width: 104px;
+  padding: 0 14px;
+  border: 0;
+  border-radius: 8px;
+  font: inherit;
+  font-size: 16px;
+  color: var(--ink);
+  background: var(--control);
+  cursor: pointer;
+}
+.controls select:focus-visible, .controls button:focus-visible { outline: 3px solid var(--ink); outline-offset: 2px; }
+.controls button:disabled { opacity: .55; cursor: default; }
+#new { background: var(--board); color: #fff; }
+
+@media (prefers-reduced-motion: reduce) {
+  .piece.dropped { animation: none; }
+}
