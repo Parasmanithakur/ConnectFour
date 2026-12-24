@@ -5,7 +5,7 @@ Connect 4 pieces in a row horizontally, vertically or diagonally to win.
 For GUI - pygame is used  
 For AI - the minimax algorithm with alpha-beta pruning is used
 
-![](https://github.com/Parasmanithakur/ConnectFour/blob/main/connect4.gif)
+![A game on the 7x6 board: yellow gets three in a row, and the AI (red) blocks it and wins on a diagonal](connect4.gif)
 
 ## Play in the browser
 
